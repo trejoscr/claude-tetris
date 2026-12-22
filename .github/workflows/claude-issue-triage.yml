@@ -47,6 +47,8 @@ jobs:
                - **Enfoque de solución sugerido**: pasos concretos para que el equipo implemente la solución después. No implementes nada.
                - **Preguntas abiertas / información faltante**: lo que haría falta aclarar.
 
+            Formato: todo lo que publiques en el comentario debe estar en Markdown compatible con GitHub (GFM): encabezados (`##`/`###`), **negritas**, listas con `-` o numeradas, bloques de código con triple acento grave y lenguaje (```js), código en línea con acentos graves, y referencias a archivos como `game.js:123`. No uses HTML salvo el marcador oculto inicial.
+
             4. Comentario único: el comentario debe empezar con el marcador oculto `<!-- claude-triage -->`. Busca si ya existe un comentario del issue que contenga ese marcador (`gh api repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments`). Si existe, actualízalo con `gh api -X PATCH repos/${{ github.repository }}/issues/comments/<id> -f body=...`; si no, créalo con `gh issue comment ${{ github.event.issue.number }} --body ...`. Nunca dejes más de un comentario de triage.
           claude_args: >-
             --allowedTools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label list:*),Bash(gh api repos/*/issues/*/comments:*),Bash(gh api -X PATCH repos/*/issues/comments/*:*)"
