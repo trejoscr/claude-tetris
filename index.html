@@ -7,6 +7,11 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Modo claro">
+    <span class="track"><span class="thumb"></span></span>
+    <span id="theme-label">Modo claro</span>
+  </button>
+
   <h1 class="title">TETRIS</h1>
   <div class="wrapper">
     <div class="game-container">
@@ -53,6 +58,12 @@
     </div>
   </div>
 
+  <script>
+    // Aplica el tema guardado antes de pintar (oscuro por defecto)
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
   <script src="game.js"></script>
 </body>
 </html>
