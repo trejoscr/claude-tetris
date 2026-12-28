@@ -13,7 +13,12 @@ const COLORS = [
   '#e57373', // Z - red
   '#90caf9', // J - pale blue
   '#ffb74d', // L - orange
+  '#b0bec5', // Tuerca - steel gray
 ];
+
+// Las celdas de la tuerca valen 8–15: cada una guarda su posición en el anillo,
+// para dibujar el agujero redondo aunque se eliminen filas.
+const NUT = 8;
 
 const PIECES = [
   null,
@@ -24,6 +29,7 @@ const PIECES = [
   [[5,5,0],[0,5,5],[0,0,0]],                  // Z
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
+  [[8,9,10],[11,0,12],[13,14,15]],            // Tuerca
 ];
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
@@ -51,7 +57,7 @@ function createBoard() {
 }
 
 function randomPiece() {
-  const type = Math.floor(Math.random() * 7) + 1;
+  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
@@ -79,6 +85,8 @@ function rotateCW(shape) {
 }
 
 function tryRotate() {
+  // la tuerca es simétrica; girarla desordenaría las posiciones de sus celdas
+  if (current.type === NUT) return;
   const rotated = rotateCW(current.shape);
   const kicks = [0, -1, 1, -2, 2];
   for (const kick of kicks) {
@@ -162,14 +170,27 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const color = COLORS[Math.min(colorIndex, NUT)];
+  context.save();
+  if (colorIndex >= NUT) clipNutHole(context, x, y, colorIndex, size);
   context.globalAlpha = alpha ?? 1;
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  context.restore();
+}
+
+// Recorta de la celda la parte que cae dentro del agujero redondo de la tuerca
+function clipNutHole(context, x, y, value, size) {
+  const i = [0, 1, 2, 3, 5, 6, 7, 8][value - NUT]; // posición en el 3×3, sin el centro
+  const cx = (x - (i % 3) + 1.5) * size;
+  const cy = (y - Math.floor(i / 3) + 1.5) * size;
+  context.beginPath();
+  context.rect(x * size, y * size, size, size);
+  context.arc(cx, cy, size * 0.75, 0, Math.PI * 2);
+  context.clip('evenodd');
 }
 
 function drawGrid() {
