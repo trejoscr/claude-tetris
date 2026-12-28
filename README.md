@@ -86,6 +86,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+### Tema claro / oscuro
+
+El juego arranca en **modo oscuro**. El interruptor de la esquina superior derecha cambia a modo claro; la preferencia se guarda en `localStorage`. Los colores viven en variables CSS (`:root` y `[data-theme="light"]` en `style.css`).
+
 ---
 
 ## Cómo funciona
